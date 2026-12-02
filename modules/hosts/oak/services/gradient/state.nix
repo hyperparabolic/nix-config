@@ -146,7 +146,7 @@
             }
           ];
           wait_for_workers = false;
-          wildcard = "nixosConfigurations.*.config.system.build.toplevel";
+          wildcard = ["nixosConfigurations.*.config.system.build.toplevel"];
         };
       };
       users = {
