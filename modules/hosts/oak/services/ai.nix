@@ -36,6 +36,19 @@
           healthCheckTimeout = 28800;
           ttl = 300;
           models = {
+            "inkling-2-mini" = {
+              cmd = server-attr-flags {
+                hf-repo = "unsloth/Inkling-2-Mini-GGUF:UD-Q8_K_XL";
+                n-gpu-layers = "-1";
+                parallel = "1";
+                threads = "8";
+                flash-attn = "on";
+                temperature = "1.0";
+                top-p = "1.0";
+                top-k = "0";
+                min-p = "0.0";
+              };
+            };
             "qwen3.8:27b-q4" = {
               cmd = server-attr-flags {
                 hf-repo = "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL";
