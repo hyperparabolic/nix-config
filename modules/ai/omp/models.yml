@@ -10,3 +10,7 @@ providers:
       id: qwen3.8:27b-q4
       maxTokens: 32000
       name: qwen3.8:27b-q4
+    - contextWindow: 256000
+      id: inkling-2-mini
+      maxTokens: 32000
+      name: inkling-2-mini

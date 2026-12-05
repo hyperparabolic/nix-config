@@ -8,6 +8,7 @@
     cfg = config.this.pi;
     llamaSwapModels = [
       # Locally hosted first, so defaultModel lands on one.
+      "inkling-2-mini"
       "qwen3.8:27b-q4"
       "deepseek/deepseek-v4.1-flash-1017"
       "openai/gpt-6-luna"

@@ -1,5 +1,5 @@
 modelRoles:
-  default: llama-swap/qwen3.8:27b-q4
+  default: llama-swap/inkling-2-mini:high
 web_serch:
   enabled: true
   endpoint: https://search.oak.decent.id/search
