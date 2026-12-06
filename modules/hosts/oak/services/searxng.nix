@@ -5,6 +5,18 @@
         enable = true;
         environmentFile = config.sops.secrets.searxng.path;
         settings = {
+          # Disable the brave engine family: its result links are opaque
+          # http:///go/v1/... tokens with no resolvable target (Brave
+          # anti-scraping redirect), so they can't be cited as sources.
+          # Re-enable if searxng implements resolving the tokens.
+          use_default_settings = {
+            engines.remove = [
+              "brave"
+              "brave.images"
+              "brave.videos"
+              "brave.news"
+            ];
+          };
           general = {
             instance_name = "decent search";
           };
