@@ -15,6 +15,93 @@
       "xiaomi/mimo-v2.6-flash"
       "z-ai/glm-5.3-flash"
     ];
+
+    # Build a pi package that has no build step: the source tree is copied as-is
+    # and pi discovers resources from its package.json pi manifest at load time.
+    piPackage = {
+      src,
+      pname,
+      version,
+      npmDepsHash,
+      npmInstallFlags ? ["--omit=dev"],
+      lockFile ? null,
+    }:
+      pkgs.buildNpmPackage {
+        inherit pname version npmDepsHash;
+        inherit src npmInstallFlags;
+        dontNpmBuild = true;
+        # Packages without an upstream lockfile vendor one; npm ci requires it.
+        postPatch = lib.optionalString (lockFile != null) ''
+          cp ${lockFile} package-lock.json
+        '';
+        installPhase = ''
+          mkdir -p $out
+          cp -r . $out
+        '';
+      };
+
+    # Build a pi package from a git revision pinned by rev + hash. A moved or
+    # overwritten upstream tag cannot change the built contents; a re-fetch
+    # fails the hash check instead.
+    githubPackage = {
+      owner,
+      repo,
+      rev,
+      version,
+      hash,
+      npmDepsHash,
+      subdir ? null,
+      pname ? repo,
+      npmInstallFlags ? ["--omit=dev"],
+      lockFile ? null,
+    }:
+      piPackage {
+        inherit version npmDepsHash npmInstallFlags pname lockFile;
+        src =
+          if subdir != null
+          then
+            pkgs.runCommand "${pname}-${version}" {} ''
+              cp -r ${
+                pkgs.fetchFromGitHub {
+                  inherit owner repo rev hash;
+                }
+              }/${subdir} $out
+            ''
+          else
+            pkgs.fetchFromGitHub {
+              inherit owner repo rev hash;
+            };
+      };
+
+    # Third-party pi packages pinned to git revisions. To upgrade, bump
+    # version, rev, hash, and npmDepsHash together after checking the tag.
+    githubPackages = [
+      {
+        # v0.48.0
+        owner = "nicobailon";
+        repo = "pi-web-access";
+        rev = "896d75bec55e316726db287a870eb166c4e3f40c";
+        version = "0.48.0";
+        hash = "sha256-kvxwqQzvUEvBU8URxTCe4hGbWiUa41TbsdtdiM6+GqE=";
+        npmDepsHash = "sha256-kmyoh7lvHssAhSBU2qKqk9ElGgm6Z5BZUtBjy1+hri4=";
+      }
+      {
+        # v2.16.0 (no upstream release tag; pinned to a main commit)
+        owner = "juicesharp";
+        repo = "rpiv-mono";
+        rev = "7c669d0837cd08497dc34c53a7a17fdfa1a949ee";
+        version = "2.16.0";
+        hash = "sha256-hmPAfdiw4M1/c6rRFPJNLJ4KZFyY17ukXg3APDNrPrM=";
+        npmDepsHash = "sha256-Jyq650gApsdtpS6zO+AolHaorVrVJCtY+nQ2vnDDCKk=";
+        subdir = "packages/rpiv-ask-user-question";
+        pname = "rpiv-ask-user-question";
+        # Pi supplies pi-coding-agent/pi-tui/typebox at runtime; do not bundle peers.
+        npmInstallFlags = ["--omit=dev" "--omit=peer"];
+        # The package ships no lockfile; vendor one (generated with the same
+        # flags) so npm ci can compute npmDepsHash.
+        lockFile = ./extensions/rpiv-ask-user-question.package-lock.json;
+      }
+    ];
   in {
     options.this.pi = {
       sandbox = lib.mkOption {
@@ -31,6 +118,15 @@
         lz4
         e2fsprogs
       ];
+
+      xdg.configFile."pi/web-search.json".text = builtins.toJSON {
+        searxngBaseUrl = "https://search.oak.decent.id";
+        provider = "searxng";
+        ssrf = {
+          # SSRF guard blocks tailscale CGNAT addresses, permit these.
+          allowRanges = ["100.64.0.0/10"];
+        };
+      };
 
       programs.pi-coding-agent = {
         enable = true;
@@ -56,33 +152,26 @@
 
           skills = [./skills];
 
-          extensions =
+          packages =
             [
-              (pkgs.buildNpmPackage {
-                pname = "pi-extensions-main";
-                version = "unstable";
-                src = ./extensions/main;
-                npmDepsHash = "sha256-5eMwGOLbqUyRWxOwZ8tZ2uFabE8y1fs3X4f7HTd2+9w=";
-                dontNpmBuild = true;
-                installPhase = ''
-                  mkdir -p $out
-                  cp -r . $out
-                '';
-              })
+              # Currently have no local packages, but keeping this structure around for
+              # writing more later if wanted.
+              # (piPackage {
+              #   pname = "pi-extensions-main";
+              #   version = "unstable";
+              #   src = ./extensions/main;
+              #   # npmDepsHash = "sha256-5eMwGOLbqUyRWxOwZ8tZ2uFabE8y1fs3X4f7HTd2+9w=";
+              # })
             ]
             ++ lib.optionals cfg.sandbox [
-              (pkgs.buildNpmPackage {
+              (piPackage {
                 pname = "pi-extensions-sandbox";
                 version = "unstable";
                 src = ./extensions/sandbox;
                 npmDepsHash = "sha256-5eMwGOLbqUyRWxOwZ8tZ2uFabE8y1fs3X4f7HTd2+9w=";
-                dontNpmBuild = true;
-                installPhase = ''
-                  mkdir -p $out
-                  cp -r . $out
-                '';
               })
-            ];
+            ]
+            ++ (githubPackages |> map githubPackage);
         };
       };
     };
