@@ -25,10 +25,11 @@
       npmDepsHash,
       npmInstallFlags ? ["--omit=dev"],
       lockFile ? null,
+      forceEmptyCache ? false,
     }:
       pkgs.buildNpmPackage {
         inherit pname version npmDepsHash;
-        inherit src npmInstallFlags;
+        inherit src npmInstallFlags forceEmptyCache;
         dontNpmBuild = true;
         # Packages without an upstream lockfile vendor one; npm ci requires it.
         postPatch = lib.optionalString (lockFile != null) ''
@@ -54,9 +55,10 @@
       pname ? repo,
       npmInstallFlags ? ["--omit=dev"],
       lockFile ? null,
+      forceEmptyCache ? false,
     }:
       piPackage {
-        inherit version npmDepsHash npmInstallFlags pname lockFile;
+        inherit version npmDepsHash npmInstallFlags pname lockFile forceEmptyCache;
         src =
           if subdir != null
           then
@@ -100,6 +102,19 @@
         # The package ships no lockfile; vendor one (generated with the same
         # flags) so npm ci can compute npmDepsHash.
         lockFile = ./extensions/rpiv-ask-user-question.package-lock.json;
+      }
+      {
+        # v5.3.3
+        owner = "DietrichGebert";
+        repo = "ponytail";
+        rev = "7801d061243d7b753bad0e0b3c057cd250b11755";
+        version = "5.3.3";
+        hash = "sha256-CY0EifTY0UVc6/FPGVJjEfYEf/8QLsINQmoYYKZYh98=";
+        npmDepsHash = "sha256-K39qZ0Ymq3Md3kHyfj2Gv6crFR9hRKhNgMDMbpvvVo8=";
+        # The package ships no lockfile; vendor one (generated with the same
+        # flags) so npm ci can run. It has no dependencies.
+        lockFile = ./extensions/ponytail.package-lock.json;
+        forceEmptyCache = true;
       }
     ];
   in {
