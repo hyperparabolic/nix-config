@@ -74,18 +74,28 @@
                 "deepseek/deepseek-v4.1-flash-1017"
                 "openai/gpt-6-luna"
                 "xiaomi/mimo-v2.6-flash"
-                "z-ai/glm-5.3-flash"
+              ];
+            };
+            zai = {
+              proxy = "https://api.z.ai/api";
+              apiKey = "\${env.ZAI_API_KEY}";
+              models = [
+                "glm-5.4"
+                "glm-5.3"
+                "glm-5.3-flash"
               ];
             };
           };
         };
       };
-      nginx.virtualHosts."llm.oak.decent.id" = {
-        forceSSL = true;
-        useACMEHost = "oak.decent.id";
-        locations."/" = {
-          # port gets configured via web ui during setup
-          proxyPass = "http://localhost:${toString port}";
+      nginx.virtualHosts = {
+        "llm.oak.decent.id" = {
+          forceSSL = true;
+          useACMEHost = "oak.decent.id";
+          locations."/" = {
+            # port gets configured via web ui during setup
+            proxyPass = "http://localhost:${toString port}";
+          };
         };
       };
     };
