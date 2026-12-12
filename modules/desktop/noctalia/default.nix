@@ -46,6 +46,15 @@
           unit = "imperial";
         };
 
+        notification = {
+          # a dismissed or activated toast leaves the control center history too
+          keep_dismissed_in_history = false;
+        };
+
+        audio = {
+          enable_notification_sounds = false;
+        };
+
         bar = {
           order = ["default"];
           default = {
