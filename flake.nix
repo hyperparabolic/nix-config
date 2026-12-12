@@ -16,11 +16,6 @@
 
     systems.url = "github:nix-systems/default-linux";
 
-    ags = {
-      url = "github:Aylur/ags";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     gradient = {
@@ -60,8 +55,6 @@
       url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    vanity.url = "github:hyperparabolic/vanity";
   };
 
   outputs = {flake-parts, ...} @ inputs: let
