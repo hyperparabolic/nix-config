@@ -15,10 +15,8 @@ entry = "watcher.luau"
 id = "osd"
 entry = "osd.luau"
 layer = "overlay"
-anchors = ["bottom"]
-width = 280
-height = 260
-margins = { bottom = 8 }
+anchors = ["top", "bottom"]
+width = 274
 exclusive_zone = 0
 keyboard = "none"
 click_through = true
