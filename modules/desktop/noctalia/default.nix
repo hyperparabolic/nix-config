@@ -4,6 +4,8 @@
     lib,
     ...
   }: {
+    stylix.targets.noctalia-shell.enable = true;
+
     programs.noctalia = {
       enable = true;
       systemd.enable = true;
@@ -17,9 +19,6 @@
         };
 
         theme = {
-          mode = "dark";
-          source = "builtin";
-          builtin = "Catppuccin";
           # stylix themes applications
           templates = {
             enable_builtin_templates = false;
