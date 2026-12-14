@@ -12,6 +12,7 @@ hl.layer_rule({
 })
 hl.layer_rule({
   match = { namespace = "walker" },
+  no_screen_share = true,
 })
 
 hl.window_rule({
@@ -61,6 +62,7 @@ hl.window_rule({
     class = "gcr-prompter",
   },
   animation = "popin",
+  no_screen_share = true,
   stay_focused = true,
   dim_around = true,
 })
@@ -69,6 +71,7 @@ hl.window_rule({
     class = "polkit-gnome-authentication-agent-1",
   },
   animation = "popin",
+  no_screen_share = true,
   stay_focused = true,
   dim_around = true,
 })
