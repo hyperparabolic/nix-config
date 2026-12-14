@@ -21,6 +21,11 @@ hl.layer_rule({
   match = { namespace = "^noctalia-(notification|panel|attached-panel)$" },
   no_screen_share = true,
 })
+-- panels, osd, and notifications all have blur applied at runtime, ignore those requests.
+hl.layer_rule({
+  match = { namespace = "^noctalia-(notification|panel|attached-panel|osd)$" },
+  ignore_alpha = 1.0,
+})
 -- the yubikey touch osd is a plugin layer: noctalia does not animate it, and it must stay visible over hyprlock
 hl.layer_rule({
   match = { namespace = "^noctalia-plugin:hyperparabolic/yubikey-touch:osd$" },

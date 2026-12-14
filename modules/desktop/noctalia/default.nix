@@ -22,7 +22,7 @@
           panel = {
             control_center_placement = "floating";
             control_center_position = "top_right";
-            transparency_mode = "glass";
+            transparency_mode = "soft";
           };
         };
 
@@ -57,13 +57,13 @@
         notification = {
           follow_focused_output = true;
           keep_dismissed_in_history = false;
-          background_opacity = 0.6;
+          background_opacity = 0.8;
           offset_y = 15;
           position = "top_center";
         };
 
         osd = {
-          background_opacity = 0.6;
+          background_opacity = 0.8;
           offset_y = 15;
         };
 
