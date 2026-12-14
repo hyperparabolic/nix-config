@@ -1,0 +1,23 @@
+id           = "hyperparabolic/yubikey-touch"
+name         = "YubiKey Touch OSD"
+version      = "1.1.0"
+plugin_api   = 36
+author       = "hyperparabolic"
+license      = "MIT"
+description  = "Overlay while a YubiKey is waiting for a touch (GPG, U2F or HMAC)."
+dependencies = ["busctl"]
+
+[[service]]
+id    = "watcher"
+entry = "watcher.luau"
+
+[[layer]]
+id = "osd"
+entry = "osd.luau"
+layer = "overlay"
+anchors = ["top", "bottom"]
+width = 274
+exclusive_zone = 0
+keyboard = "none"
+click_through = true
+output = "all"

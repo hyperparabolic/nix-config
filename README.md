@@ -22,7 +22,7 @@ High level overview:
 - [Gradient](https://github.com/wavelens/gradient) CI/CD and deployment: builds all host systems and hosts pull-deploy daily.
 - Automatic dependency update [workflows](./.github/workflows)
 - `hyprland` wayland desktop environment
-- [vanity](https://github.com/hyperparabolic/vanity) custom desktop shell built with [astal](https://github.com/Aylur/astal)
+- [noctalia](https://github.com/noctalia-dev/noctalia) shell, with a local plugin for YubiKey touch prompts
 - Custom [install / debug usb](https://github.com/hyperparabolic/nix-config/tree/main/hosts/iso), along with [bootstrap, installation, and dubugging scripts](https://github.com/hyperparabolic/nix-config/tree/main/scripts)
 - Local DNS along with Let's Encrypt certificate protected services at `https://<service>.<host>.decent.id/`.
 - Cloudflare tunnels for public services at `https://<service>.decent.id/`.
