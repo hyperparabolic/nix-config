@@ -23,6 +23,6 @@ hl.layer_rule({
 -- the yubikey touch osd is a plugin layer: noctalia does not animate it, and it must stay visible over hyprlock
 hl.layer_rule({
   match = { namespace = "^noctalia-plugin:hyperparabolic/yubikey-touch:osd$" },
-  animation = "fade",
+  animation = "popin",
   above_lock = 1,
 })

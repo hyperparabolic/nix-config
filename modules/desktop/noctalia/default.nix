@@ -14,8 +14,15 @@
         shell = {
           font_family = "FiraCode Nerd Font";
           setup_wizard_enabled = false;
+          telemetry_enabled = false;
           # cliphist owns the wayland data-control seat
           clipboard_enabled = false;
+
+          panel = {
+            control_center_placement = "floating";
+            control_center_position = "top_right";
+            transparency_mode = "glass";
+          };
         };
 
         theme = {
@@ -26,9 +33,10 @@
           };
         };
 
-        # hyprpaper and hyprlock
-        wallpaper.enabled = false;
+        desktop_widgets.enabled = false;
         lockscreen.enabled = false;
+        system.monitor.enabled = false;
+        wallpaper.enabled = false;
 
         location = {
           latitude = 41.88;
@@ -46,8 +54,16 @@
         };
 
         notification = {
-          # a dismissed or activated toast leaves the control center history too
+          follow_focused_output = true;
           keep_dismissed_in_history = false;
+          background_opacity = 0.6;
+          offset_y = 15;
+          position = "top_center";
+        };
+
+        osd = {
+          background_opacity = 0.6;
+          offset_y = 15;
         };
 
         audio = {
@@ -60,15 +76,50 @@
             position = "top";
             margin_ends = 15;
             margin_edge = 5;
-            start = ["workspaces"];
-            center = [];
-            end = ["battery" "clock" "notifications" "tray" "control-center"];
+            padding = 0;
+            background_opacity = 0.0;
+            compositor_blur = false;
+            hover_highlight = false;
+            show_tooltip = false;
+            widget_spacing = 10;
+
+            start = ["group:gstart"];
+            center = ["group:gcenter"];
+            end = ["group:gend"];
+            capsule_group = [
+              {
+                id = "gstart";
+                members = ["workspaces"];
+                opacity = 0.6;
+                padding = 14;
+                radius = 25;
+              }
+              {
+                id = "gcenter";
+                members = ["clock"];
+                opacity = 0.6;
+                padding = 14;
+                radius = 25;
+              }
+              {
+                id = "gend";
+                members = ["privacy" "battery" "notifications" "tray" "control-center"];
+                opacity = 0.6;
+                padding = 14;
+                radius = 25;
+              }
+            ];
           };
         };
         widget = {
-          battery.show_label = false;
           clock.format = "{:%I:%M %p %b %e}";
-          workspaces.show_labels = false;
+          control-center.glyph = "noctalia";
+          privacy.hide_inactive = true;
+          workspaces = {
+            change_color_on_hover = false;
+            inactive_pill_size = 1.6;
+            show_labels = false;
+          };
         };
 
         plugins = {
