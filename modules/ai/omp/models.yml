@@ -14,3 +14,15 @@ providers:
       id: inkling-2-mini
       maxTokens: 32000
       name: inkling-2-mini
+    - contextWindow: 1000000
+      id: zai/glm-5.4
+      maxTokens: 32000
+      name: zai/glm-5.4
+    - contextWindow: 1000000
+      id: zai/glm-5.3
+      maxTokens: 32000
+      name: zai/glm-5.3
+    - contextWindow: 1000000
+      id: zai/glm-5.3-flash
+      maxTokens: 32000
+      name: zai/glm-5.3-flash
