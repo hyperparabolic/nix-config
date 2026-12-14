@@ -10,6 +10,7 @@
     home.pointerCursor.enable = true;
     stylix = {
       enable = true;
+      enableReleaseChecks = false;
       autoEnable = false;
       polarity = "dark";
       base16Scheme = {
