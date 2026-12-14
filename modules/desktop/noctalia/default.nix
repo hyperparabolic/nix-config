@@ -2,6 +2,7 @@
   flake.modules.homeManager.desktop = {
     config,
     lib,
+    pkgs,
     ...
   }: {
     stylix.targets.noctalia-shell.enable = true;
@@ -113,7 +114,10 @@
         };
         widget = {
           clock.format = "{:%I:%M %p %b %e}";
-          control-center.glyph = "noctalia";
+          control-center = {
+            custom_image = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
+            custom_image_colorize = true;
+          };
           privacy.hide_inactive = true;
           workspaces = {
             change_color_on_hover = false;
