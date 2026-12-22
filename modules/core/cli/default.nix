@@ -8,6 +8,7 @@
         eza # ls alternative
         fselect # file finder with sql-ish syntax
         jq # json parsing
+        just
         ouch # file compression / decompression
         ripgrep # grep alternative
         yq-go # yaml parsing / editing
