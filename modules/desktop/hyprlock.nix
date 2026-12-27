@@ -4,7 +4,16 @@
     lib,
     pkgs,
     ...
-  }: {
+  }: let
+    # Systems automatically update. This can include breaking changes in hyprlock
+    # and that can cause it to crash. Convenience repair script:
+    hyprctl = lib.getExe' config.wayland.windowManager.hyprland.package "hyprctl";
+    package-reset-hyprlock = pkgs.writeShellApplication {
+      name = "reset-hyprlock";
+      text = "${hyprctl} --instance 0 eval 'hl.clear_crashed_lockscreen()'";
+    };
+  in {
+    home.packages = [package-reset-hyprlock];
     programs.hyprlock = {
       enable = true;
 
