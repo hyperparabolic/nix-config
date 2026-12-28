@@ -74,11 +74,11 @@
     },
     "crane": {
       "locked": {
-        "lastModified": 1794962885,
-        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
         "type": "github"
       },
       "original": {
@@ -273,16 +273,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1796320659,
-        "narHash": "sha256-usf5xA2B4Nz67wK95fdq4G+E7Ud1RUtp/GmuQWeeuEc=",
+        "lastModified": 1798466701,
+        "narHash": "sha256-V0Kpml+uOnIp+e69usPwFMThSRLSiOk+6LimFpx4+T8=",
         "owner": "wavelens",
         "repo": "gradient",
-        "rev": "88aae2f328505017d4f2470bba64ca58647f0d72",
+        "rev": "2898cb8ee7aebc4468ece76dbcd679d93b454cdc",
         "type": "github"
       },
       "original": {
         "owner": "wavelens",
-        "ref": "v2.1.1",
         "repo": "gradient",
         "type": "github"
       }

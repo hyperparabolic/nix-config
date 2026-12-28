@@ -40,11 +40,12 @@
           key_file = config.sops.secrets.gradient-deploy-key-hash.path;
           name = "deploy-key";
           owned_by = "spencer";
-          permissions = [
-            "viewProject"
-            "triggerEvaluation"
-          ];
-          project = "nix-config";
+          projects = {
+            nix-config = [
+              "viewProject"
+              "triggerEvaluation"
+            ];
+          };
         };
       };
       caches = {

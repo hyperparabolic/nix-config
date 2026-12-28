@@ -18,11 +18,13 @@
           jwtFile = config.sops.secrets.gradient-jwt.path;
         };
       };
-      # TODO: current gradient tag needs gixy exceptions
+      # gradient default nginx config needs gixy exceptions
       nginx.checkConfig.skips = [
+        "hash_without_default"
         "proxy_buffering_off"
         "proxy_set_header_redefinition"
         "try_files_is_evil_too"
+        "worker_rlimit_nofile_vs_connections"
       ];
     };
 

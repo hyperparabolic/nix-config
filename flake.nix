@@ -19,7 +19,7 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     gradient = {
-      url = "github:wavelens/gradient/v2.1.1";
+      url = "github:wavelens/gradient";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
