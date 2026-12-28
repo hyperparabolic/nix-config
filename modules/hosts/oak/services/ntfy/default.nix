@@ -42,7 +42,7 @@
             return = "404";
           };
           # email topic read permitted
-          "~ /email/(json|sse|raw|ws)" = {
+          "~ ^/email/(json|sse|raw|ws)$" = {
             proxyPass = "http://localhost:${lib.lists.last (lib.strings.splitString ":" config.services.ntfy-sh.settings.listen-http)}";
             proxyWebsockets = true;
           };
