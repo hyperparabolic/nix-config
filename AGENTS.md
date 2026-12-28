@@ -4,6 +4,15 @@
 
 nix-config is a public monorepo defining Spencer's home lab and personal computers.
 
+## Delegation
+- Decide whether to delegate before you read any code.
+- Broad searches (where something is handled, every caller of a function): launch a `scout`.
+- A change that touches more than three files: launch a `worker` with the goal; don't read those files first.
+- Independent parts: one subagent each, launched in parallel.
+- A quick lookup in one file or a one-line edit: do it yourself.
+- Don't redo a subagent's work to check it; read only the lines its report cites.
+- You keep the decisions and write the final answer.
+
 ## Modules Concepts
 
 This repo implements the [dendritic](https://github.com/mightyiam/dendritic) nix pattern. Every file in the modules directory is a flake-parts module, and they are all recursively imported in flake.nix. These modules are grouped by feature sets, and files may contain both nixos or homeManager modules.

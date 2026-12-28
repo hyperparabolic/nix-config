@@ -141,6 +141,20 @@
         # flags) so npm ci can compute npmDepsHash.
         lockFile = ./extensions/pi-lens.package-lock.json;
       }
+      {
+        # v0.91.0. Built from the registry tarball: the published package ships
+        # the prepared bundle/, the git tree does not.
+        tarballUrl = "https://registry.npmjs.org/pi-subagents/-/pi-subagents-0.91.0.tgz";
+        pname = "pi-subagents";
+        version = "0.91.0";
+        hash = "sha256-rifteajbsiTHj2inbjiIrXsCHGxQkKDchPhr537sUpI=";
+        npmDepsHash = "sha256-0kWxmrUjM5cIjNnXyR3GVfsVmUrWrUoZIMU9KngJY1w=";
+        # Pi supplies pi-coding-agent/pi-tui/typebox at runtime; do not bundle peers.
+        npmInstallFlags = ["--omit=dev" "--omit=peer"];
+        # The package ships no lockfile; vendor one (generated with the same
+        # flags) so npm ci can compute npmDepsHash.
+        lockFile = ./extensions/pi-subagents.package-lock.json;
+      }
     ];
   in {
     options.this.pi = {
@@ -198,6 +212,48 @@
           enabledModels = llamaSwapModels |> map (id: "llama-swap/${id}");
 
           skills = [./skills];
+
+          # pi-subagents model tiering, cheapest-capable first. Builtin agents
+          # otherwise inherit the parent session model. Tweak per role with
+          # /subagents-models to inspect the live mapping.
+          subagents = {
+            # Tier 1 fast workhorse: recon, lookups, mechanical edits.
+            defaultModel = "llama-swap/zai/glm-5.3-flash";
+            defaultThinking = "medium";
+            agentOverrides = {
+              # Tier 1: cheap recon.
+              scout = {
+                model = "llama-swap/zai/glm-5.3-flash";
+                thinking = "low";
+              };
+              researcher = {
+                model = "llama-swap/zai/glm-5.3-flash";
+                thinking = "medium";
+              };
+              # Tier 2 standard well-scoped: routine edits, focused review.
+              worker = {
+                model = "llama-swap/zai/glm-5.3";
+                thinking = "medium";
+              };
+              reviewer = {
+                model = "llama-swap/zai/glm-5.3";
+                thinking = "high";
+              };
+              evidence-auditor = {
+                model = "llama-swap/zai/glm-5.3";
+                thinking = "medium";
+              };
+              delegate = {
+                model = "llama-swap/zai/glm-5.3-flash";
+                thinking = "medium";
+              };
+              # Tier 3 deep but bounded: hard, well-specified decisions only.
+              oracle = {
+                model = "llama-swap/zai/glm-5.4";
+                thinking = "high";
+              };
+            };
+          };
 
           packages =
             [
