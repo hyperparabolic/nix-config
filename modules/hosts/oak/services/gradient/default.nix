@@ -18,6 +18,12 @@
           jwtFile = config.sops.secrets.gradient-jwt.path;
         };
       };
+      # TODO: current gradient tag needs gixy exceptions
+      nginx.checkConfig.skips = [
+        "proxy_buffering_off"
+        "proxy_set_header_redefinition"
+        "try_files_is_evil_too"
+      ];
     };
 
     sops.secrets.gradient-crypt = {
