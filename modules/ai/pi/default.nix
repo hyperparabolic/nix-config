@@ -13,7 +13,9 @@
       "deepseek/deepseek-v4.1-flash-1017"
       "openai/gpt-6-luna"
       "xiaomi/mimo-v2.6-flash"
-      "z-ai/glm-5.3-flash"
+      "zai/glm-5.3"
+      "zai/glm-5.3-flash"
+      "zai/glm-5.4"
     ];
 
     # Build a pi package that has no build step: the source tree is copied as-is
