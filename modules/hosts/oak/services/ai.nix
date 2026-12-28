@@ -7,10 +7,13 @@
   }: let
     llama-server = lib.getExe' pkgs.llama-cpp-rocm "llama-server";
     port = 55262;
-    # generate cmd, mapping attribute set to CLI flags
+    # generate cmd, mapping attribute set to CLI flags (null value = flag without argument)
     server-attr-flags = attr-args: "${llama-server} --port ''\${PORT} ${
       attr-args
-      |> lib.mapAttrs (arg: value: "--${arg} ${value}")
+      |> lib.mapAttrs (arg: value:
+        if value == null
+        then "--${arg}"
+        else "--${arg} ${value}")
       |> lib.attrValues
       |> lib.strings.join " "
     }";
@@ -62,6 +65,31 @@
                 top-p = "0.95";
                 top-k = "20";
                 min-p = "0.00";
+                chat-template-kwargs = "'{\"preserve_thinking\":true}'";
+              };
+            };
+            "qwen4:35b-a3b-q4" = {
+              cmd = server-attr-flags {
+                hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
+                n-gpu-layers = "-1";
+                parallel = "1";
+                threads = "8";
+                flash-attn = "on";
+                cache-type-k = "q8_0";
+                cache-type-v = "q8_0";
+                # keep the 11 GB n-gram (engram) table in page cache instead of VRAM
+                load-mode = "mmap";
+                lazy-mode = "on";
+                override-tensor = "per_layer_token_embd=CPU";
+                # MTP head is embedded in the GGUF; ~1.2x decode, falls back silently if it fails
+                spec-type = "draft-mtp";
+                spec-draft-n-max = "2";
+                # the vision projector is loaded after context auto-fit and does not fit in the margin
+                no-mmproj = null;
+                temperature = "1.0";
+                top-p = "0.95";
+                top-k = "20";
+                min-p = "0.0";
                 chat-template-kwargs = "'{\"preserve_thinking\":true}'";
               };
             };
