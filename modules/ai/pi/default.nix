@@ -43,13 +43,16 @@
         '';
       };
 
-    # Build a pi package from a git revision pinned by rev + hash. A moved or
-    # overwritten upstream tag cannot change the built contents; a re-fetch
-    # fails the hash check instead.
-    githubPackage = {
-      owner,
-      repo,
-      rev,
+    # Build a pi package from a hash-checked pinned artifact: a git rev
+    # (fetchFromGitHub) or, via tarballUrl, an immutable npm registry tarball
+    # for when upstream's git tree needs a build step the sandbox cannot run
+    # (e.g. its prepare downloads grammars). A moved or overwritten upstream
+    # tag cannot change the built contents; a re-fetch fails the hash check.
+    pinnedPackage = {
+      owner ? null,
+      repo ? null,
+      rev ? null,
+      tarballUrl ? null,
       version,
       hash,
       npmDepsHash,
@@ -62,7 +65,13 @@
       piPackage {
         inherit version npmDepsHash npmInstallFlags pname lockFile forceEmptyCache;
         src =
-          if subdir != null
+          if tarballUrl != null
+          then
+            pkgs.fetchzip {
+              inherit hash;
+              url = tarballUrl;
+            }
+          else if subdir != null
           then
             pkgs.runCommand "${pname}-${version}" {} ''
               cp -r ${
@@ -77,9 +86,9 @@
             };
       };
 
-    # Third-party pi packages pinned to git revisions. To upgrade, bump
-    # version, rev, hash, and npmDepsHash together after checking the tag.
-    githubPackages = [
+    # Third-party pi packages pinned to hash-checked artifacts. To upgrade,
+    # bump version and hashes together after checking the upstream tag.
+    pinnedPackages = [
       {
         # v0.48.0
         owner = "nicobailon";
@@ -118,6 +127,20 @@
         lockFile = ./extensions/ponytail.package-lock.json;
         forceEmptyCache = true;
       }
+      {
+        # v4.9.0. Built from the registry tarball: the published package ships
+        # the prepared dist/ and grammars/, the git tree does not.
+        tarballUrl = "https://registry.npmjs.org/pi-lens/-/pi-lens-4.9.0.tgz";
+        pname = "pi-lens";
+        version = "4.9.0";
+        hash = "sha256-opkJja7J53rhcD268/9W3pFYxEpWVFWaZNxvCs/J0oY=";
+        npmDepsHash = "sha256-Krt2G+xKhueU7WKMxRyiQ+feDQw0M04VmeZDjIOVGRA=";
+        # Pi supplies pi-coding-agent/pi-tui/typebox at runtime; do not bundle peers.
+        npmInstallFlags = ["--omit=dev" "--omit=peer"];
+        # The package ships no lockfile; vendor one (generated with the same
+        # flags) so npm ci can compute npmDepsHash.
+        lockFile = ./extensions/pi-lens.package-lock.json;
+      }
     ];
   in {
     options.this.pi = {
@@ -135,6 +158,13 @@
         lz4
         e2fsprogs
       ];
+
+      home.sessionVariables = {
+        # pi-lens: LSPs and tools come from PATH (helix languages, dev shells);
+        # never auto-install into ~/.pi-lens.
+        PI_LENS_DISABLE_LSP_INSTALL = "1";
+        PI_LENS_DISABLE_TOOL_INSTALL = "1";
+      };
 
       xdg.configFile."pi/web-search.json".text = builtins.toJSON {
         searxngBaseUrl = "https://search.oak.decent.id";
@@ -188,7 +218,7 @@
                 npmDepsHash = "sha256-5eMwGOLbqUyRWxOwZ8tZ2uFabE8y1fs3X4f7HTd2+9w=";
               })
             ]
-            ++ (githubPackages |> map githubPackage);
+            ++ (pinnedPackages |> map pinnedPackage);
         };
       };
     };
