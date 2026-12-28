@@ -9,12 +9,12 @@
     # https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/services/databases/postgresql.md
     # run scripts with:
     # sudo -u postgres pg_upgrade_*
-    pg_old = pkgs.postgresql_17.withPackages (ps: [
+    pg_old = pkgs.postgresql_18.withPackages (ps: [
       # immich extensions
       ps.pgvector
       ps.vectorchord
     ]);
-    pg_new = pkgs.postgresql_18.withPackages (ps: [
+    pg_new = pkgs.postgresql_19.withPackages (ps: [
       # immich extensions
       ps.pgvector
       ps.vectorchord
@@ -65,7 +65,7 @@
       # - compression=l4z
       # - atime=off
       enable = true;
-      package = pkgs.postgresql_18;
+      package = pkgs.postgresql_19;
       dataDir = "/tank/postgres/${config.services.postgresql.package.psqlSchema}";
       settings = {
         # zfs is copy on write, writes full pages for postgres
