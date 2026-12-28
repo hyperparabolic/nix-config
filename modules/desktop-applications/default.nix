@@ -4,21 +4,16 @@
     lib,
     ...
   }: {
-    home.packages = with pkgs;
-      [
-        # wayland xrandr tools
-        gnome-randr
-        wlr-randr
+    home.packages = with pkgs; [
+      # wayland xrandr tools
+      gnome-randr
+      wlr-randr
 
-        # pipewire graph editor
-        qpwgraph
+      # pipewire graph editor
+      qpwgraph
 
-        vlc
-      ]
-      # less frequently used apps are realized lazily
-      ++ lib.map lazy-app.override [
-        {pkg = d-spy;}
-      ];
+      vlc
+    ];
 
     systemd.user.services.wait-for-tray = let
       timeoutSeconds = 30;
