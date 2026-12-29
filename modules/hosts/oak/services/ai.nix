@@ -43,7 +43,9 @@
               cmd = server-attr-flags {
                 hf-repo = "unsloth/Inkling-2-Mini-GGUF:UD-Q8_K_XL";
                 n-gpu-layers = "-1";
-                parallel = "1";
+                # unified KV: a lone request gets the full context (explicit --parallel defaults to split, ctx/2 per slot)
+                parallel = "2";
+                kv-unified = null;
                 threads = "8";
                 # required: without FA the relative-position bias is materialized densely (compute buffer ~192 B * ub * n_kv)
                 flash-attn = "on";
@@ -66,7 +68,9 @@
               cmd = server-attr-flags {
                 hf-repo = "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL";
                 n-gpu-layers = "-1";
-                parallel = "1";
+                # unified KV: a lone request gets the full context (explicit --parallel defaults to split, ctx/2 per slot)
+                parallel = "2";
+                kv-unified = null;
                 threads = "8";
                 flash-attn = "on";
                 cache-type-k = "q8_0";
@@ -82,7 +86,9 @@
               cmd = server-attr-flags {
                 hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
                 n-gpu-layers = "-1";
-                parallel = "1";
+                # unified KV: a lone request gets the full context (explicit --parallel defaults to split, ctx/2 per slot)
+                parallel = "2";
+                kv-unified = null;
                 threads = "8";
                 flash-attn = "on";
                 cache-type-k = "q8_0";
