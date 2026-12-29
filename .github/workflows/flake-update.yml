@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '0 10 * * 6' # Saturdays at 10:00 UTC
+
+permissions:
+  contents: read
+
 jobs:
   nix-flake-update:
     name: Update flake
@@ -11,11 +15,12 @@ jobs:
 
     outputs:
       pr: ${{ steps.pr.outputs.pull-request-url }}
-      branch: ${{ steps.pr.outputs.pull-request-branch }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install nix
         uses: cachix/install-nix-action@v31
@@ -26,6 +31,7 @@ jobs:
         uses: DeterminateSystems/update-flake-lock@v29
         id: pr
         with:
+          branch: update_flake_lock_action
           token: ${{ secrets.BOT_PAT }}
           pr-title: "chore(dependencies) - update all flake inputs"
           commit-msg: "chore(dependencies) - update all flake inputs"
@@ -42,14 +48,16 @@ jobs:
   nix-flake-check:
     name: Check flake
     needs: nix-flake-update
+    if: needs.nix-flake-update.outputs.pr != ''
 
     uses: ./.github/workflows/flake-check.yml
     with:
-      ref: ${{ needs.nix-flake-update.outputs.branch }}
+      ref: update_flake_lock_action
 
   approve-and-merge:
     name: Approve and merge pull request
     needs: [nix-flake-update, nix-flake-check]
+    if: needs.nix-flake-update.outputs.pr != ''
     runs-on: ubuntu-latest
 
     steps:
