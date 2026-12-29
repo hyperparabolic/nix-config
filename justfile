@@ -24,3 +24,7 @@ build-iso:
 [arg("iso_file", long="iso")]
 write-iso block_device iso_file=iso_file_path:
   sudo cp -i {{iso_file}} {{block_device}}
+
+# pin the warden home-assistant container image to the newest monthly tag (scripts/update-home-assistant.sh)
+update-home-assistant:
+  nix run .#update-home-assistant

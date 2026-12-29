@@ -1,0 +1,91 @@
+name: "home assistant update"
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 10 * * 4' # Thursdays 10:00 UTC, after the monthly release day
+
+permissions:
+  contents: read
+
+jobs:
+  home-assistant-update:
+    name: Update home assistant
+    runs-on: ubuntu-latest
+
+    outputs:
+      branch: ${{ steps.pr.outputs.branch }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install nix
+        uses: cachix/install-nix-action@v31
+        with:
+          # helps with github pull rate limiting
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update image tag
+        id: update
+        run: |
+          tag=$(nix run --extra-experimental-features pipe-operators \
+            .#update-home-assistant)
+          git diff --quiet && exit 0
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.update.outputs.tag != ''
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
+          TAG: ${{ steps.update.outputs.tag }}
+          BOT_GPG_PRIVATE_KEY: ${{ secrets.BOT_GPG_PRIVATE_KEY }}
+          BOT_GPG_FINGERPRINT: ${{ secrets.BOT_GPG_FINGERPRINT }}
+          BOT_GPG_PASSPHRASE: ${{ secrets.BOT_GPG_PASSPHRASE }}
+        run: |
+          branch="home-assistant-update/$TAG"
+          message="chore(home-assistant) - update image tag to $TAG"
+
+          # git calls gpg without --batch: wrap it to supply the passphrase
+          mkdir -p ~/.gnupg && chmod 700 ~/.gnupg
+          echo "allow-loopback-pinentry" >> ~/.gnupg/gpg-agent.conf
+          echo "$BOT_GPG_PRIVATE_KEY" | gpg --batch --import
+          gpg-connect-agent reloadagent /bye
+          wrapper=$(mktemp)
+          cat > "$wrapper" <<'EOF'
+          #!/bin/sh
+          exec gpg --batch --no-tty --pinentry-mode loopback \
+            --passphrase "$BOT_GPG_PASSPHRASE" "$@"
+          EOF
+          chmod 700 "$wrapper"
+
+          git config user.name hyperparabolic-bot
+          git config user.email bot+github@decent.id
+          git config user.signingkey "$BOT_GPG_FINGERPRINT"
+          git config commit.gpgsign true
+          git config gpg.program "$wrapper"
+
+          git checkout -b "$branch"
+          git add modules/hosts/warden/services/home-assistant.nix
+          git commit -m "$message"
+          gh auth setup-git
+          git push -u origin "$branch"
+
+          notes="https://www.home-assistant.io/blog/"
+          body="Automated bump of the warden home-assistant image to $TAG."
+          body+="Review [release notes]($notes) before merging."
+          gh pr create --base "$GITHUB_REF_NAME" --title "$message" \
+            --body "$body"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+  nix-flake-check:
+    name: Check flake
+    needs: home-assistant-update
+    if: needs.home-assistant-update.outputs.branch != ''
+
+    uses: ./.github/workflows/flake-check.yml
+    with:
+      ref: ${{ needs.home-assistant-update.outputs.branch }}

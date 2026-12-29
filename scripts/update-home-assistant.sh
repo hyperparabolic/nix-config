@@ -27,4 +27,5 @@ current=$(sed -nE "s|.*${image}:([^\"]+)\".*|\1|p" "$module")
 }
 
 sed -i -E "s|(${image}:)[^\"]+|\1$latest|" "$module"
-echo "$module: $current -> $latest"
+echo "$module: $current -> $latest" >&2
+echo "$latest"
