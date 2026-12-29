@@ -8,6 +8,7 @@
     cfg = config.this.pi;
     llamaSwapModels = [
       # Locally hosted first, so defaultModel lands on one.
+      "qwen4:35b-a3b-q4"
       "inkling-2-mini"
       "qwen3.8:27b-q4"
       "deepseek/deepseek-v4.1-flash-1017"
@@ -218,16 +219,16 @@
           # /subagents-models to inspect the live mapping.
           subagents = {
             # Tier 1 fast workhorse: recon, lookups, mechanical edits.
-            defaultModel = "llama-swap/zai/glm-5.3-flash";
+            defaultModel = "qwen4:35b-a3b-q4";
             defaultThinking = "medium";
             agentOverrides = {
               # Tier 1: cheap recon.
               scout = {
-                model = "llama-swap/zai/glm-5.3-flash";
+                model = "qwen4:35b-a3b-q4";
                 thinking = "low";
               };
               researcher = {
-                model = "llama-swap/zai/glm-5.3-flash";
+                model = "qwen4:35b-a3b-q4";
                 thinking = "medium";
               };
               # Tier 2 standard well-scoped: routine edits, focused review.
@@ -244,7 +245,7 @@
                 thinking = "medium";
               };
               delegate = {
-                model = "llama-swap/zai/glm-5.3-flash";
+                model = "qwen4:35b-a3b-q4";
                 thinking = "medium";
               };
               # Tier 3 deep but bounded: hard, well-specified decisions only.
