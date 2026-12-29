@@ -45,7 +45,17 @@
                 n-gpu-layers = "-1";
                 parallel = "1";
                 threads = "8";
+                # required: without FA the relative-position bias is materialized densely (compute buffer ~192 B * ub * n_kv)
                 flash-attn = "on";
+                # 256k ctx: ~4.4 GiB KV at q8_0 vs ~8.8 GiB f16; q8_0 costs up to 9% decode (unsloth guide)
+                ctx-size = "262144";
+                cache-type-k = "q8_0";
+                cache-type-v = "q8_0";
+                # ~15-20% faster prefill on RDNA4 than the 512 default, decode unaffected; drop to 512 if VRAM is tight
+                ubatch-size = "1024";
+                # text-only use; frees the ~0.6-1.3 GiB vision projector for context
+                no-mmproj = null;
+                # unsloth's official sampling for this model
                 temperature = "1.0";
                 top-p = "1.0";
                 top-k = "0";
