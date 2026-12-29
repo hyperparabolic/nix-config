@@ -6,18 +6,38 @@
     ...
   }: let
     cfg = config.this.pi;
-    llamaSwapModels = [
-      # Locally hosted first, so defaultModel lands on one.
-      "qwen4:35b-a3b-q4"
-      "inkling-2-mini"
-      "qwen3.8:27b-q4"
-      "deepseek/deepseek-v4.1-flash-1017"
-      "openai/gpt-6-luna"
-      "xiaomi/mimo-v2.6-flash"
-      "zai/glm-5.3"
-      "zai/glm-5.3-flash"
-      "zai/glm-5.4"
-    ];
+    # contextWindow in tokens. Local models must fit what llama-server serves
+    # (hosts/oak/services/ai.nix); peers are all 1M.
+    llamaSwapModels =
+      [
+        # Locally hosted first, so defaultModel lands on one.
+        {
+          id = "qwen4:35b-a3b-q4";
+          # native 1M; oak auto-fits to 366336, margin left for fit variance
+          contextWindow = 327680;
+        }
+        {
+          id = "inkling-2-mini";
+          # matches ctx-size in ai.nix
+          contextWindow = 262144;
+        }
+        {
+          id = "qwen3.8:27b-q4";
+          # native; fits in VRAM at q8_0 KV
+          contextWindow = 262144;
+        }
+      ]
+      ++ map (id: {
+        inherit id;
+        contextWindow = 1000000;
+      }) [
+        "deepseek/deepseek-v4.1-flash-1017"
+        "openai/gpt-6-luna"
+        "xiaomi/mimo-v2.6-flash"
+        "zai/glm-5.3"
+        "zai/glm-5.3-flash"
+        "zai/glm-5.4"
+      ];
 
     # Build a pi package that has no build step: the source tree is copied as-is
     # and pi discovers resources from its package.json pi manifest at load time.
@@ -204,13 +224,13 @@
               baseUrl = "https://llm.oak.decent.id/v1";
               api = "openai-responses";
               apiKey = "dummy";
-              models = llamaSwapModels |> map (id: {inherit id;});
+              models = llamaSwapModels;
             };
           };
         };
         settings = {
-          defaultModel = "llama-swap/${builtins.head llamaSwapModels}";
-          enabledModels = llamaSwapModels |> map (id: "llama-swap/${id}");
+          defaultModel = "llama-swap/${(builtins.head llamaSwapModels).id}";
+          enabledModels = llamaSwapModels |> map (m: "llama-swap/${m.id}");
 
           skills = [./skills];
 
