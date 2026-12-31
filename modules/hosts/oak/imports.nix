@@ -30,8 +30,7 @@
               desktop-applications
               dev-js
               games
-              # TODO: bottles build is currently broken
-              # guitar-pro
+              guitar-pro
               libvirt
               user-spencer
             ];
